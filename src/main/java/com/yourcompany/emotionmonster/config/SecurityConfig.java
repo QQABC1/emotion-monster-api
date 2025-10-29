@@ -20,13 +20,23 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // 1. 禁用 CSRF 保护，因为我们是无状态的 API
                 .csrf(csrf -> csrf.disable())
+
+                // 2. 配置 CORS
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
+                // 3. 这是最关键的一步：配置请求授权
                 .authorizeHttpRequests(auth -> auth
                         // 显式构造 AntPathRequestMatcher 来匹配 /api/** 路径
                         .requestMatchers(new AntPathRequestMatcher("/api/**")).permitAll()
+                        // 其他任何请求（比如 Spring Boot Actuator 的端点）则需要认证
                         .anyRequest().authenticated()
-                );
+                )
+
+                // 4. 设置 Session 管理为无状态，因为我们用不到 Session
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
         return http.build();
     }
 
