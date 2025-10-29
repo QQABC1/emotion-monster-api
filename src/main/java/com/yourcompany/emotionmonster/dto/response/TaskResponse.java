@@ -1,4 +1,6 @@
 package com.yourcompany.emotionmonster.dto.response;
+
+import com.yourcompany.emotionmonster.model.EmotionType;
 import com.yourcompany.emotionmonster.model.Task;
 import lombok.AllArgsConstructor;
 import lombok.Data;
