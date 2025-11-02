@@ -19,6 +19,9 @@ public class Monster {
     @Column(name = "growth_points")
     private int growthPoints = 0;
 
+    @Column(name = "stage")
+    private int stage = 1; // 同样在代码层面给一个默认值
+
     // 建立 Monster 到 User 的多对一关系
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -27,5 +30,5 @@ public class Monster {
     @Column(name = "created_at", updatable = false)
     private Timestamp createdAt;
 
-    // ... 其他字段可以暂时省略
+
 }

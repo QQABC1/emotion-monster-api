@@ -13,13 +13,14 @@ public class MonsterResponse {
     private Long id;
     private EmotionType emotionType;
     private int growthPoints;
+    private int stage; // <-- 新增 stage 字段
 
-    // 一个方便的静态工厂方法，用于从实体转换
     public static MonsterResponse fromEntity(Monster monster) {
         return new MonsterResponse(
                 monster.getId(),
                 monster.getEmotionType(),
-                monster.getGrowthPoints()
+                monster.getGrowthPoints(),
+                monster.getStage() // <-- 更新工厂方法
         );
     }
 }

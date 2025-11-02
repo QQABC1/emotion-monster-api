@@ -1,6 +1,7 @@
 package com.yourcompany.emotionmonster.controller;
 
 import com.yourcompany.emotionmonster.dto.request.MonsterCreateRequest;
+import com.yourcompany.emotionmonster.dto.response.FeedResponse;
 import com.yourcompany.emotionmonster.dto.response.MonsterResponse;
 import com.yourcompany.emotionmonster.service.MonsterService;
 import lombok.RequiredArgsConstructor;
@@ -35,9 +36,8 @@ public class MonsterController {
 
     // 4. 喂养
     @PostMapping("/feed")
-    public ResponseEntity<MonsterResponse> feedMonster(@RequestBody MonsterCreateRequest request) {
-        // 复用 MonsterCreateRequest 来传递 emotionType
-        MonsterResponse response = monsterService.feedActiveMonster(DEFAULT_USER_ID, request.getEmotionType());
+    public ResponseEntity<FeedResponse> feedMonster(@RequestBody MonsterCreateRequest request) { // <-- 修改返回类型
+        FeedResponse response = monsterService.feedActiveMonster(DEFAULT_USER_ID, request.getEmotionType());
         return ResponseEntity.ok(response);
     }
 }
