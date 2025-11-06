@@ -3,13 +3,11 @@ package com.yourcompany.emotionmonster.service.impl;
 import com.yourcompany.emotionmonster.dto.request.MonsterCreateRequest;
 import com.yourcompany.emotionmonster.dto.response.FeedResponse;
 import com.yourcompany.emotionmonster.dto.response.MonsterResponse;
-import com.yourcompany.emotionmonster.model.EmotionType;
-import com.yourcompany.emotionmonster.model.Monster;
-import com.yourcompany.emotionmonster.model.Task;
-import com.yourcompany.emotionmonster.model.User;
+import com.yourcompany.emotionmonster.model.*;
 import com.yourcompany.emotionmonster.repository.MonsterRepository;
 import com.yourcompany.emotionmonster.repository.TaskRepository;
 import com.yourcompany.emotionmonster.repository.UserRepository;
+import com.yourcompany.emotionmonster.service.EventLoggingService;
 import com.yourcompany.emotionmonster.service.MonsterService;
 import javax.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor // Lombok: 自动注入 final 字段
@@ -28,6 +27,8 @@ public class MonsterServiceImpl implements MonsterService {
     private final MonsterRepository monsterRepository;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
+    private final EventLoggingService eventLoggingService; // 注入新服务
+
 
     @Override
     @Transactional
@@ -42,6 +43,10 @@ public class MonsterServiceImpl implements MonsterService {
         monster.setCreatedAt(Timestamp.from(Instant.now()));
 
         Monster savedMonster = monsterRepository.save(monster);
+
+        // --- 新增：记录事件 ---
+        eventLoggingService.logEvent(user, EventType.MONSTER_CREATED,
+                request.getEmotionType(), "一只新的情绪怪兽诞生了");
         return MonsterResponse.fromEntity(savedMonster);
     }
 
@@ -60,6 +65,7 @@ public class MonsterServiceImpl implements MonsterService {
 
         Task task = taskRepository.findByEmotionType(emotionType)
                 .orElseThrow(() -> new EntityNotFoundException("No task found for emotion: " + emotionType));
+
 
         // 计算新的成长值
         int newGrowthPoints = activeMonster.getGrowthPoints() + task.getRewardPoints();
@@ -80,6 +86,11 @@ public class MonsterServiceImpl implements MonsterService {
         }
 
         Monster updatedMonster = monsterRepository.save(activeMonster);
+
+        // --- 新增：记录事件 ---
+        String taskTitle = task.getTitle();
+        eventLoggingService.logEvent(activeMonster.getUser(), EventType.TASK_COMPLETED,
+                emotionType, taskTitle);
 
         // 构建并返回新的 FeedResponse 对象
         return new FeedResponse(MonsterResponse.fromEntity(updatedMonster), evolutionTriggered);
